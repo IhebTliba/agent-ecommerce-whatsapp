@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     # Redis
     redis_url: str = "redis://127.0.0.1:6380/0"
 
+    # Boutique (faux magasin en dev, vrai WooCommerce en prod)
+    store_base_url: str = "http://127.0.0.1:8081"
+    store_site_url: str = "https://boutique-demo.tn"
+    store_consumer_key: SecretStr = SecretStr("ck_dev")
+    store_consumer_secret: SecretStr = SecretStr("cs_dev")
+    store_timeout_s: float = 8
+    store_max_attempts: int = 3
+
     # LLM (rempli à l'étape 6)
     llm_api_key: SecretStr | None = None
     llm_model: str = "openai/gpt-oss-120b"
