@@ -1,0 +1,46 @@
+"""Configuration de l'application, lue depuis .env et vérifiée au démarrage."""
+from functools import lru_cache
+from typing import Literal
+from urllib.parse import quote_plus
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Application
+    app_env: Literal["dev", "prod"] = "dev"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    # PostgreSQL
+    postgres_user: str
+    postgres_password: SecretStr
+    postgres_db: str
+    postgres_host: str = "localhost"
+    postgres_port: int = 5433
+
+    # Redis
+    redis_url: str = "redis://localhost:6380/0"
+
+    # LLM (rempli à l'étape 6)
+    llm_api_key: SecretStr | None = None
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_fallback_model: str = "openai/gpt-oss-20b"
+    llm_temperature: float = Field(0.2, ge=0, le=1)
+    llm_max_tokens: int = Field(600, gt=0)
+    llm_timeout_s: float = 20
+    llm_max_retries: int = 2
+
+    @property
+    def database_url(self) -> str:
+        password = quote_plus(self.postgres_password.get_secret_value())
+        return (f"postgresql://{self.postgres_user}:{password}"
+                f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Lit la configuration une seule fois, puis la réutilise partout."""
+    return Settings()
