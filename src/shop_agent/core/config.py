@@ -18,11 +18,11 @@ class Settings(BaseSettings):
     postgres_user: str
     postgres_password: SecretStr
     postgres_db: str
-    postgres_host: str = "localhost"
+    postgres_host: str = "127.0.0.1"
     postgres_port: int = 5433
 
     # Redis
-    redis_url: str = "redis://localhost:6380/0"
+    redis_url: str = "redis://127.0.0.1:6380/0"
 
     # LLM (rempli à l'étape 6)
     llm_api_key: SecretStr | None = None
